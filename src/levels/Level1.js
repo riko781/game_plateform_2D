@@ -56,39 +56,31 @@ export function CreateLevel1(scene,player) {
     );
 
     const enemy = enemies[0];
-    //platforms
-    const rectangle = scene.add.rectangle(200, 0, 10, 10, 0x632800);
-    const goal = scene.add.rectangle(1080,450,60,300,0x00ff00);
-    
-    //physics
-    scene.physics.add.existing(rectangle);
-    scene.physics.add.existing(goal,true);
    
-    //colliders  
-    scene.physics.add.collider(rectangle,map_layer_1);
     scene.physics.add.collider(player.sprite,map_layer_1);
-    scene.physics.add.collider(enemy.sprite,map_layer_1);
-
+    enemies.forEach(enemy => {
+    //colliders  
+        scene.physics.add.collider(enemy.sprite, map_layer_1);
     //overlap
-    scene.physics.add.overlap(
-        player.sprite,
-        enemy.sprite,
-        () => {
-            // si le joueur tombe dessus
-            if (player.sprite.body.velocity.y > 0
-                && player.sprite.y < enemy.sprite.y) {
+        scene.physics.add.overlap(
+            player.sprite,
+            enemy.sprite,
+            () => {
+                // si le joueur tombe dessus
+                if (player.sprite.body.velocity.y > 0
+                    && player.sprite.y < enemy.sprite.y) {
 
-                enemy.kill();
+                    enemy.kill();
 
-                player.sprite.body.velocity.y = JUMP_FORCE * 0.6;
+                    player.sprite.body.velocity.y = JUMP_FORCE * 0.6;
 
-            } else {
-
-                player.kill();
+                } else {
+                    player.kill();
+                }
             }
-        }
-    );
-    
+        );
+    });
+
     return {
         doors,
         leviers,
@@ -96,7 +88,6 @@ export function CreateLevel1(scene,player) {
         enemies,
         movingPlatform: {},
         spawn: {x: 200, y: 400},
-        goal,
         checkGoal : () => checkGoal(map, player, map_layer_1)
     }
 }
@@ -104,7 +95,6 @@ export function CreateLevel1(scene,player) {
 
 function checkGoal(map,player,mapLayer) {
     const body = player.sprite.body;
-
     const startX = mapLayer.worldToTileX(body.x);
     const endX = mapLayer.worldToTileX(body.right);
     const startY = mapLayer.worldToTileY(body.y);
