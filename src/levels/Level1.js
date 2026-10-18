@@ -54,8 +54,6 @@ export function CreateLevel1(scene,player) {
     enemies.push(
         new Enemy(scene, 1250, 200 ,800, 1200,14,2)
     );
-
-    const enemy = enemies[0];
    
     scene.physics.add.collider(player.sprite,map_layer_1);
     enemies.forEach(enemy => {
