@@ -3,7 +3,7 @@ import { CreateLevel2 } from "./Level2";
 import { CreateLevel3 } from "./Level3";
 
 let currentLevel = 0;
-export let level;
+//export let level;
 
 const levels = [
     CreateLevel1,
@@ -23,5 +23,5 @@ export function nextLevel(scene){
 }
 
 export function loadCurrentLevel(scene,player){
-    return level = levels[currentLevel](scene,player);
+    return levels[currentLevel](scene,player);
 }
