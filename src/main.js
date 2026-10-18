@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { CreateLevel1 } from "./levels/Level1";
 import { CreateLevel2 } from "./levels/Level2";
-import { level , nextLevel,loadCurrentLevel} from "./levels/LevelManager.js";
+import {  nextLevel,loadCurrentLevel} from "./levels/LevelManager.js";
 import { Enemy } from "./Enemy.js";
 import { Player} from "./Player.js";
 import { CoreTiming,
@@ -60,8 +60,8 @@ function preload() {
 function create() {
     this.physics.world.createDebugGraphic();
     player = new Player(this,nextLevel);
-    player.sprite.setDepth(10);
-    currentLevel = loadCurrentLevel(this,player,level);
+    player.sprite.setDepth(3);
+    currentLevel = loadCurrentLevel(this,player);
 
     if(RunMetric.levelStartTime === 0){
         RunMetric.levelStartTime = performance.now();
@@ -69,16 +69,16 @@ function create() {
 
     const camera = this.cameras.main;
 
-    camera.setBounds(0, 0, level.map?.widthInPixels, level.map?.heightInPixels);
+    camera.setBounds(0, 0, currentLevel.map?.widthInPixels, currentLevel.map?.heightInPixels);
     camera.startFollow(player.sprite, true, 0.1,  0.1);
 }
 
 function update(timer, delta) {
     player.update(delta);
-    level?.enemies?.forEach(enemy => enemy.update(delta));
-    level?.movingPlatforms?.forEach(platform => platform.update());
-    level?.leviers?.forEach(levier => levier.update(player));
+    currentLevel?.movingPlatforms?.forEach(platform => platform.update());
+    currentLevel?.leviers?.forEach(levier => levier.update(player));
     currentLevel?.checkGoal();
+    currentLevel?.enemies?.forEach(enemy => enemy.update(delta, currentLevel.map_layer_1));
 
     const cam = this.cameras.main;
     const vx = player.sprite.body.velocity.x;
