@@ -83,6 +83,7 @@ export function CreateLevel1(scene,player) {
         doors,
         leviers,
         map,
+        map_layer_1,
         enemies,
         movingPlatform: {},
         spawn: {x: 200, y: 400},
