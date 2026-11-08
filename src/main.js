@@ -1,19 +1,7 @@
 import Phaser from "phaser";
-import { CreateLevel1 } from "./levels/Level1";
-import { CreateLevel2 } from "./levels/Level2";
 import {  nextLevel,loadCurrentLevel} from "./levels/LevelManager.js";
-import { Enemy } from "./Enemy.js";
 import { Player} from "./Player.js";
-import { CoreTiming,
-    JUMP_HEIGHT,
-    GRAVITY, 
-    JUMP_FORCE,
-    SPEED,
-    DASH_SPEED,
-    AIR_CONTROL_MULTIPLIER,
-    JUMP_CUT_MULTIPLIER,
-    TILEBIAS,
-    RunMetric} from "./core/GameplayConstants";
+import {GRAVITY, TILEBIAS, RunMetric} from "./core/GameplayConstants";
 
 const config = {
     type: Phaser.AUTO,
@@ -38,7 +26,6 @@ const config = {
 
 new Phaser.Game(config);
 let player;
-let enemy;
 let currentLevel;
 
 function preload() {
