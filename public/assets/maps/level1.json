@@ -410,6 +410,11 @@
                          "value":true
                         }, 
                         {
+                         "name":"horizontal",
+                         "type":"bool",
+                         "value":false
+                        }, 
+                        {
                          "name":"type",
                          "type":"string",
                          "value":"passage"
@@ -458,6 +463,11 @@
                          "name":"collides",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"horizontal",
+                         "type":"bool",
+                         "value":false
                         }, 
                         {
                          "name":"type",
@@ -535,6 +545,11 @@
                          "name":"collides",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"horizontal",
+                         "type":"bool",
+                         "value":false
                         }, 
                         {
                          "name":"type",
