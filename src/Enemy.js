@@ -51,11 +51,18 @@ export class Enemy{
 
     }
 
-    update(delta){
+    update(delta,map_layer){
         
         if(this.sprite.body === undefined)
             return false;
 
+        if(this.sprite.body.blocked.left || this.sprite.body.touching.left){
+            this.direction = 1;
+        }
+        if(this.sprite.body.blocked.right || this.sprite.body.touching.right){
+            this.direction = -1;
+        }
+        
         this.sprite.body.setVelocityX(this.direction * this.speed);
 
         //mini patrouille simple
