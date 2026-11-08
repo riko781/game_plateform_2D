@@ -125,14 +125,14 @@ export class Player{
     update(delta){
         this.isGrounded = this.sprite.body.blocked.down;
         const justLanded = this.isGrounded && !this.wasGrounded;
-
+        /*
         if(justLanded){
             this.landingFlashTimer = this.landingFlashDuration;
             this.scene.cameras.main.flash(80, 255, 255, 255, true);
         }
 
         this.landingFlashTimer = Math.max(0, this.landingFlashTimer - delta);
-
+        */
         this.readInput();
         this.updateTimers(delta);
 
@@ -141,10 +141,20 @@ export class Player{
         if(nextState){
             this.transitionTo(nextState);
         }
+         // L'ennemi est complètement sorti de la map
+        if (
+            this.sprite.body.right < this.scene.physics.world.bounds.left ||
+            this.sprite.body.left > this.scene.physics.world.bounds.right ||
+            this.sprite.body.top > this.scene.physics.world.bounds.bottom
+        ) {
+            this.kill();
+            return false;
+    }
 
-        if (!this.sprite.body.blocked.left && this.sprite.x < 0) {
+       /* if (!this.sprite.body.blocked.left && this.sprite.x < 0) {
             this.kill();
         }
+        */
 
         this.applyPhysics();
         this.updateAnimation(delta);
