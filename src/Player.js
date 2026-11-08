@@ -143,9 +143,9 @@ export class Player{
         }
          // L'ennemi est complètement sorti de la map
         if (
-            this.sprite.body.right < this.scene.physics.world.bounds.left ||
-            this.sprite.body.left > this.scene.physics.world.bounds.right ||
-            this.sprite.body.top > this.scene.physics.world.bounds.bottom
+            this.sprite.body.right < (this.scene.physics.world.bounds.left+10) ||
+            this.sprite.body.left > (this.scene.physics.world.bounds.right+10) ||
+            this.sprite.body.top > (this.scene.physics.world.bounds.bottom-30)
         ) {
             this.kill();
             return false;
