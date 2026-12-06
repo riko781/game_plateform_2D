@@ -5,23 +5,23 @@ export class Player{
     upJustDown;
     upJustUp;
     dashJustDown;
-    shiftKeyObject;
-    isGrounded = false;
+    hitJustDown;
     wasGrounded = false;
     jumpBufferTimer = 0;
     coyoteTimer = 0;
     sprite;
-    dKeyObject;
-    qKeyObject;
-    spaceKeyObject;
     stateLockTimer = 0;
     direction;
     walk;
     backWalk;
     dashDirection;
     lastDirection;
-    hitJustDown;
-    hKeyObject;
+    keyLeft;
+    keyRight;
+    keySpace;
+    keyUp;
+    keyDown;
+    keyH;
     lastX = 0;
     distanceAccum = 0;
     walkFrame = 0;
@@ -39,6 +39,13 @@ export class Player{
     cameraOffsetX = 0;
     nextLevel;
 
+    // === TOUCHES CLAVIER (clavier AZERTY) ===
+    // ← Curseur gauche  : avancer (dKeyObject → keyLeft)
+    // → Curseur droite  : reculer (qKeyObject → keyRight)
+    // ↑ Curseur haut     : dash / boost (shiftKeyObject → keyUp)
+    // Espace             : sauter (spaceKeyObject → keySpace)
+    // H                  : attaquer (hKeyObject → keyH)
+
     constructor(scene,nextLevel){
         this.nextLevel = nextLevel;
         this.scene = scene;
@@ -54,13 +61,14 @@ export class Player{
         this.sprite.body.setSize(18, 32);
         this.sprite.body.setOffset(22,15);
 
-        //input
+        // input - touches clavier directionnelles
         const cursors = scene.input.keyboard.createCursorKeys();
-        this.dKeyObject = cursors.right; 
-        this.qKeyObject = cursors.left;
-        this.spaceKeyObject = cursors.space;
-        this.shiftKeyObject = cursors.up;
-        this.hKeyObject = scene.input.keyboard.addKey("h");
+        this.keyLeft = cursors.left;    // ← curseur gauche
+        this.keyRight = cursors.right;  // → curseur droite
+        this.keySpace = cursors.space;  // espace pour sauter
+        this.keyUp = cursors.up;        // ↑ dash (boost)
+        this.keyDown = cursors.down;    // ↓ optionnel
+        this.keyH = scene.input.keyboard.addKey("h");  // touche h pour attaquer
 
         //debug text
         this.debugText = scene.add.text(10,10,'', { 
@@ -193,15 +201,15 @@ export class Player{
     }
 
     readInput(){
-        //read input
-        this.walk = this.dKeyObject.isDown;
-        this.backWalk = this.qKeyObject.isDown;
+        // lire l'état des touches clavier
+        this.walk = this.keyRight.isDown;      // → avancer
+        this.backWalk = this.keyLeft.isDown;    // ← reculer
 
-        this.upJustDown = Phaser.Input.Keyboard.JustDown(this.spaceKeyObject);
-        this.upJustUp = Phaser.Input.Keyboard.JustUp(this.spaceKeyObject);
+        this.upJustDown = Phaser.Input.Keyboard.JustDown(this.keySpace);   // espace sauté
+        this.upJustUp = Phaser.Input.Keyboard.JustUp(this.keySpace);
 
-        this.dashJustDown = Phaser.Input.Keyboard.JustDown(this.shiftKeyObject);
-        this.hitJustDown = Phaser.Input.Keyboard.JustDown(this.hKeyObject);
+        this.dashJustDown = Phaser.Input.Keyboard.JustDown(this.keyUp);   // ↑ dash
+        this.hitJustDown = Phaser.Input.Keyboard.JustDown(this.keyH);     // h attaque
     }
     
     applyHorizontalMovement() {
