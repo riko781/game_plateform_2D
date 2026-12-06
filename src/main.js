@@ -224,7 +224,199 @@ window.stopAutoMove = function() {
     }
 };
 
-// Nettoyer les actions automatiques à chaque frame pour éviter les accumulations
+/**
+ * Fonction pour déplacer le joueur vers une position cible précise (pour tests)
+ */
+window.moveToX = function(targetX, speedOverride = null) {
+    console.log(`🎯 Se déplacer vers X=${targetX}...`);
+    
+    // Calculer la direction nécessaire
+    const currentX = player.sprite.x;
+    if (targetX < currentX) {
+        player.keyLeft.isDown = true; // ← pour aller à gauche (valeur X plus petite)
+        window.currentAutoAction.type = 'moveToX';
+        return { success: true, direction: 'left' };
+    } else if (targetX > currentX) {
+        player.keyRight.isDown = true; // → pour aller à droite (valeur X plus grande)
+        window.currentAutoAction.type = 'moveToX';
+        return { success: true, direction: 'right' };
+    }
+    
+    return { success: false, message: 'Déjà à la bonne position X !' };
+};
+
+/**
+ * Fonction pour sauter à une hauteur précise (pour tests)
+ */
+window.jumpToHeight = function(targetY) {
+    console.log(`🚀 Sauter vers Y=${targetY}...`);
+    
+    const currentY = player.sprite.y;
+    const justLanded = player.isGrounded && !player.wasGrounded;
+    
+    if (!player.isGrounded || justLanded) {
+        console.log("⚠️  Le joueur doit être au sol pour sauter !");
+        return false;
+    }
+    
+    // Sauter (Espace)
+    player.keySpace.isDown = true;
+    window.currentAutoAction.lastJump = true;
+    console.log("✅ SAUT DEMARRÉ !");
+    return true;
+};
+
+/**
+ * Fonction pour un dash vers une position cible
+ */
+window.dashToPosition = function(targetDirection) {
+    console.log(`⚡ Dash ${targetDirection === 'forward' ? 'AVANT' : targetDirection === 'backward' ? 'ARRIÈRE' : targetDirection}...`);
+    
+    const currentX = player.sprite.x;
+    const currentY = player.sprite.y;
+    
+    // Vérifier si on peut dashing (pas en l'air, pas déjà en dash)
+    if (!player.isGrounded || player.currentState instanceof DashState) {
+        console.log("⚠️  Impossible de dasher !");
+        return false;
+    }
+    
+    // Appuyer sur ↑ pour dasher
+    player.keyUp.isDown = true;
+    window.currentAutoAction.type = 'dash';
+    console.log("✅ DASH DEMARRÉ !");
+    return true;
+};
+
+/**
+ * Fonction pour attaquer vers une position cible (déplace le joueur légèrement)
+ */
+window.attackAtPosition = function(targetX, targetY) {
+    console.log(`🗡️  Attaquer vers X=${targetX}, Y=${targetY}...`);
+    
+    // Déplacer un peu vers la cible avant d'attaquer
+    const currentX = player.sprite.x;
+    
+    if (targetX < currentX - 10) {
+        player.keyLeft.isDown = true;
+    } else if (targetX > currentX + 10) {
+        player.keyRight.isDown = true;
+    }
+    
+    // Attaquer après un petit délai
+    setTimeout(() => {
+        player.keyH.isDown = true;
+        console.log("⚔️  ATTAQUE LANCÉE !");
+    }, 300); // Attendre 300ms avant d'attaquer
+    
+    return true;
+};
+
+/**
+ * Fonction pour se déplacer en "L" (gauche puis haut pour atteindre une position)
+ */
+window.moveInLShape = function(targetX, targetY) {
+    console.log(`📐 Trajectoire en L vers X=${targetX}, Y=${targetY}...`);
+    
+    const currentX = player.sprite.x;
+    const currentY = player.sprite.y;
+    
+    // Déplacer horizontalement d'abord
+    if (targetX < currentX) {
+        player.keyLeft.isDown = true;
+        window.currentAutoAction.type = 'moveToX';
+    } else if (targetX > currentX) {
+        player.keyRight.isDown = true;
+        window.currentAutoAction.type = 'moveToX';
+    }
+    
+    return { success: true, message: "Déplacement horizontal en cours..." };
+};
+
+/**
+ * Fonction pour suivre le curseur de la souris (approximatif)
+ */
+window.followMouse = function(mouseX, mouseY) {
+    console.log(`👁️  Suivre la souris : X=${mouseX}, Y=${mouseY}...`);
+    
+    // Convertir les coordonnées de la souris en coordonnées de jeu approximatives
+    const gameWidth = this.scene.physics.world.bounds.width;
+    const gameHeight = this.scene.physics.world.bounds.height;
+    const scaleX = gameWidth / window.innerWidth;
+    const scaleY = gameHeight / window.innerHeight;
+    
+    const targetX = mouseX * scaleX;
+    const targetY = mouseY * scaleY;
+    
+    // On utilise moveInLShape pour l'approximation
+    return window.moveInLShape(targetX, targetY);
+};
+
+/**
+ * Fonction pour un mouvement en zig-zag (test de fluidité)
+ */
+window.zigZagMove = function(x1, y1, x2, y2, speed = null) {
+    console.log(`🚶 Zig-Zag entre ${x1},${y1} et ${x2},${y2}...`);
+    
+    // Déplacer vers la première position
+    window.moveToX(x1);
+    
+    return { 
+        success: true, 
+        message: "Prêt pour le zig-zag !",
+        start: {x: x1, y: y1},
+        end: {x: x2, y: y2}
+    };
+};
+
+/**
+ * Fonction pour un movement précis à une vitesse spécifique
+ */
+window.movePrecisely = function(distance, speedMs) {
+    console.log(`📏 Déplacer de ${distance}px pendant ${speedMs}ms...`);
+    
+    const durationMs = speedMs || 2000; // Par défaut 2 secondes
+    
+    if (distance > 50) {
+        window.startAutoMove({ type: 'forward', duration: Math.max(30, distance / SPEED * 1000) });
+        return { success: true, direction: 'right' };
+    } else if (distance < -50) {
+        window.startAutoMove({ type: 'backward', duration: Math.max(30, Math.abs(distance) / SPEED * 1000) });
+        return { success: true, direction: 'left' };
+    } else {
+        return { success: false, message: "Distance trop faible pour ce mouvement !" };
+    }
+};
+
+/**
+ * Fonction pour bouger librement en direct (mode "main virtuelle")
+ */
+window.setVirtualKeyboard = function(enabled) {
+    console.log(enabled ? "🎹 Clavier virtuel ACTIVÉ" : "🔕 Clavier virtuel DÉACTIVÉ");
+    
+    if (enabled) {
+        window.currentAutoAction.type = 'virtual';
+        return true;
+    } else {
+        window.stopAutoMove();
+        return true;
+    }
+};
+
+/**
+ * Exposez toutes les fonctions sur PlayerTestAPI pour un accès centralisé
+ */
+window.PlayerTestAPI.moveToX = moveToX;
+window.PlayerTestAPI.jumpToHeight = jumpToHeight;
+window.PlayerTestAPI.dashToPosition = dashToPosition;
+window.PlayerTestAPI.attackAtPosition = attackAtPosition;
+window.PlayerTestAPI.moveInLShape = moveInLShape;
+window.PlayerTestAPI.followMouse = followMouse;
+window.PlayerTestAPI.zigZagMove = zigZagMove;
+window.PlayerTestAPI.movePrecisely = movePrecisely;
+window.PlayerTestAPI.setVirtualKeyboard = setVirtualKeyboard;
+
+console.log("✅ Fonctions avancées ajoutées à PlayerTestAPI !");
 if (window.currentAutoAction && window.currentAutoAction.type === 'stop') {
     delete window.currentAutoAction;
 }
