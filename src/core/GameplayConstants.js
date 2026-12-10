@@ -9,6 +9,7 @@ export const CoreTiming = {
         dashDuration: 180, //ms
         landing: 60, //ms
         timeToApex: 0.28, //ms, temps moyen pour atteindre le point le plus haut d'un saut, utilisé pour le jump cut
+        movementBuffer: 250, //ms, buffer pour la décelération et changement de direction fluide (comme coyote time horizontal)
     },
     
     combat:{

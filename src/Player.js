@@ -164,7 +164,7 @@ export class Player{
         }
         */
 
-        this.applyPhysics();
+        this.applyPhysics(delta);
         this.updateAnimation(delta);
         this.wasGrounded = this.sprite.body.blocked.down;
 
@@ -212,36 +212,61 @@ export class Player{
         this.hitJustDown = Phaser.Input.Keyboard.JustDown(this.keyH);     // h attaque
     }
     
-    applyHorizontalMovement() {
+    applyHorizontalMovement(delta) {
         if(this.currentState instanceof DeadState) return; // déjà mort
         if(this.currentState instanceof DashState) return; // DashState gère sa propre vitesse horizontale
 
         this.direction = this.walk ? 1 : this.backWalk ? -1 : 0;
 
-        const targetSpeed = this.direction * SPEED;
-        const acceleration = this.isGrounded ? 0.12 : 0.06;
-        const deceleration = this.isGrounded ? 0.18 : 0.08;
-        const velocityX = this.sprite.body.velocity.x;
-
-
-        if (this.direction === 0) {
-            const newVelocity = Phaser.Math.Linear(velocityX, 0, deceleration * 0.8);
-            this.sprite.body.velocity.x = Math.abs(newVelocity) < 1 ? 0 : newVelocity; 
+        // Utiliser le movement buffer pour une décelération fluide (comme coyote time horizontal)
+        const isMoving = this.movementBufferTimer > 0;
+        
+        // Si on n'est pas en train de bouger (relâché depuis movementBuffer ms) et qu'on veut s'arrêter
+        if (!isMoving && this.direction === 0) {
+            // Friction constante douce - comme le saut
+            const friction = 0.92; // Douce friction par frame ~ 8% de réduction à la seconde
+            this.sprite.body.velocity.x *= friction;
+            // Arrêter complètement quand c'est assez petit
+            if (Math.abs(this.sprite.body.velocity.x) < 1) {
+                this.sprite.body.velocity.x = 0;
+            }
             return;
-        }else{
-            this.lastDirection = this.direction;
         }
 
-        const turnBoost =
-            Math.sign(velocityX) !== 0 &&
-            Math.sign(velocityX) !== Math.sign(targetSpeed)
-                ? 1.4
-                : 1;
+        const targetSpeed = this.direction * SPEED;
         
-        const finalAcceleration = acceleration * turnBoost;
+        // Accélération/décelération fluide - valeurs ajustées pour un mouvement "souple"
+        const acceleration = this.isGrounded ? 0.10 : 0.05; // Plus doux au sol (0.10 vs 0.12)
+        const deceleration = this.isGrounded ? 0.07 : 0.035; // Encore plus doux
 
-        this.sprite.body.velocity.x = Phaser.Math.Linear(velocityX, targetSpeed, finalAcceleration);
-        this.lastDirection  = this.direction;
+        const velocityX = this.sprite.body.velocity.x;
+
+        // Transition fluide avec delta pour la précision temporelle
+        if (Math.abs(velocityX - targetSpeed) < Math.abs(this.direction) * SPEED * acceleration * delta) {
+            this.sprite.body.velocity.x = targetSpeed;
+        } else if (this.direction === 0) {
+            // Stop progressive - friction douce constante
+            const frictionPerFrame = 0.92; // ~8% de réduction par seconde, pas par frame
+            this.sprite.body.velocity.x *= frictionPerFrame;
+            
+            // Arrêter complètement quand c'est assez petit
+            if (Math.abs(this.sprite.body.velocity.x) < 1) {
+                this.sprite.body.velocity.x = 0;
+            }
+        } else {
+            // Changement de direction - boost un peu plus agressif
+            const turnBoost =
+                Math.sign(velocityX) !== 0 &&
+                Math.sign(velocityX) !== Math.sign(targetSpeed)
+                    ? 1.3 // Plus doux (1.3 vs 1.4)
+                    : 1;
+            
+            const finalAcceleration = acceleration * turnBoost;
+
+            this.sprite.body.velocity.x = Phaser.Math.Linear(velocityX, targetSpeed, finalAcceleration);
+        }
+        
+        this.lastDirection = this.direction;
         this.sprite.setFlipX(this.direction === -1);
     }
 
@@ -261,6 +286,12 @@ export class Player{
             this.coyoteTimer = CoreTiming.movement.coyote;
         }else{
             this.coyoteTimer = Math.max(0, this.coyoteTimer - delta);
+        }
+        //Movement Buffer pour déplacement fluide (comme coyote time mais horizontal)
+        if(this.keyLeft.isDown || this.keyRight.isDown){
+            this.movementBufferTimer = CoreTiming.movement.movementBuffer;
+        }else{
+            this.movementBufferTimer = Math.max(0, this.movementBufferTimer - delta);
         }
     }
 
